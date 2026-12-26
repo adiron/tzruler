@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, } from 'react'
+import { useCallback, useEffect, useRef, useState, } from 'react'
 import { Temporal } from 'temporal-polyfill'
 import TZStrip from './TZStrip'
 import "./App.css";
@@ -17,7 +17,11 @@ const STRIP_TIME_GRANULARITY_MS = 60 * 1000;
 
 function App() {
   const [{ hourSize, snapTo, autoReset }] = useSettings();
-  const [tzs, setTzs] = useState<string[]>([])
+  const [tzs, setTzs] = useState<string[]>(() => {
+    const stored: string[] = JSON.parse(localStorage.getItem(LS_KEY_TZS) ?? '[]');
+    // Fresh first use (or everything removed): start with the local timezone.
+    return stored.length ? stored : [Intl.DateTimeFormat().resolvedOptions().timeZone];
+  })
   const [focusTime, setFocusTime] = useState<number | null>(null);
 
   const msPerPixel = (60 * 60 * 1000) / hourSize;
@@ -111,23 +115,8 @@ function App() {
 
   const { reorderDraggedIndex, reorderLineTop, handleReorderStart, wrapperRef } = useReorderDrag(setTzs);
 
-  useLayoutEffect(() => {
-    if (tzs.length === 0) {
-      const storage = localStorage.getItem(LS_KEY_TZS);
-      if (!storage) {
-        // Both tzs and storage are empty => fresh first use!
-        const initial = [Intl.DateTimeFormat().resolvedOptions().timeZone]
-        localStorage.setItem(LS_KEY_TZS, JSON.stringify(initial));
-        return setTzs(initial);
-      }
-
-      // Load values from storage as there are existing values:
-      return setTzs(JSON.parse(storage));
-    }
-
-    // If tzs.length !== 0, it can be assumed that tzs has been altered.
+  useEffect(() => {
     localStorage.setItem(LS_KEY_TZS, JSON.stringify(tzs));
-
   }, [tzs])
 
   // Any change to the timezone list counts as user activity.

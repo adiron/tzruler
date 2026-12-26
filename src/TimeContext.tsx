@@ -5,7 +5,7 @@ import { TICK_INTERVAL_MS } from "./constants";
 const TimeContext = createContext<number | null>(null);
 
 export function TimeProvider({ children }: { children: ReactNode }) {
-  const [time, setTime] = useState<number>(Date.now());
+  const [time, setTime] = useState<number>(Date.now);
 
   useEffect(() => {
     const id = setInterval(() => setTime(Date.now()), TICK_INTERVAL_MS);

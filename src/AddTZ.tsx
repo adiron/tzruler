@@ -18,6 +18,8 @@ export default function AddTZ({ currentTzs, onAdd }: AddTZParams) {
 
   // This array is formmated as [offset: number, name: string]
   const availableTzs = useMemo<[number, string][]>(() => {
+    // Offsets are a snapshot taken whenever the list changes; staleness is fine for sorting.
+    // eslint-disable-next-line react-hooks/purity
     const now = Date.now();
     return ALL_TIMEZONES
       .filter(e => !currentTzs.includes(e))
